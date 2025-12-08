@@ -1,10 +1,21 @@
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
-  env: {
-    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
-    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+// next.config.js
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  images: {
+    unoptimized: true,
+    domains: [
+      'spdrxgakaultqwzukcuu.supabase.co', // Tu dominio de Supabase storage
+    ],
+    // Opcional: También puedes usar remotePatterns para más control
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'spdrxgakaultqwzukcuu.supabase.co',
+        port: '',
+        pathname: '/storage/v1/object/public/**',
+      },
+    ],
   },
-};
+}
 
-export default nextConfig;
+module.exports = nextConfig

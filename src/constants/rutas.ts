@@ -7,9 +7,11 @@ export const RUTAS = {
 
     DASHBOARD: {
         [ROLES.DUENO]: '/dueno',
-        [ROLES.ADMIN]: '/admin',
+        [ROLES.ADMINISTRADOR]: '/administrador',
         [ROLES.REPARTIDOR]: '/repartidor',
         [ROLES.MESERO]: '/mesero',
+        [ROLES.COCINERO]: '/cocinero', // ✅ Agregar cocinero
+        [ROLES.CAJERO]: '/cajero',     // ✅ Agregar cajero
     },
 } as const;
 

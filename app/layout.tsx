@@ -1,8 +1,8 @@
+// app/layout.tsx
 import type { Metadata } from "next";
 import { Poppins, Roboto_Mono } from "next/font/google";
 import "./globals.css";
-import AuroraAlert from "@/src/components/ui/AuroraAlert";
-import { ThemeProvider } from "@/src/providers/ThemeProvider";
+import GoogleMapsProvider from "@/src/providers/GoogleMapsProvider";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -28,35 +28,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" suppressHydrationWarning>
-      <head>
-        {/* Script para prevenir flash de tema incorrecto */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  const theme = localStorage.getItem('theme');
-                  const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                  
-                  if (theme === 'dark' || (!theme && systemDark)) {
-                    document.documentElement.classList.add('dark');
-                  } else {
-                    document.documentElement.classList.remove('dark');
-                  }
-                } catch (e) {}
-              })();
-            `,
-          }}
-        />
-      </head>
+
       <body
-        className={`${poppins.variable} ${robotoMono.variable} antialiased font-sans bg-background text-foreground`}
+        className={`${poppins.variable} ${robotoMono.variable} antialiased `}
         suppressHydrationWarning
       >
-        <ThemeProvider>
+        {/* Ahora usamos nuestro componente cliente */}
+        <GoogleMapsProvider>
           {children}
-          <AuroraAlert />
-        </ThemeProvider>
+        </GoogleMapsProvider>
       </body>
     </html>
   );

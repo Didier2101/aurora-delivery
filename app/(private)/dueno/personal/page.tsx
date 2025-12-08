@@ -1,16 +1,14 @@
-// app/(private)/dueno/personal/equipo/page.tsx
-import { createSupabaseServerClient } from '@/src/lib/supabase/server';
-import { redirect } from 'next/navigation';
-import Equipocompleto from '@/src/components/personal/Equipocompleto';
 
-export default async function EquipoCompletoPage() {
-    const supabase = await createSupabaseServerClient();
+// Ubicación: app/(private)/dueno/personal/page.tsx
 
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
 
-    if (userError || !user) {
-        redirect('/login');
-    }
+import { ListaPersonal } from '@/src/components/dueno/personal/ListaPersonal';
 
-    return <Equipocompleto duenoId={user.id} />;
+
+
+export default function PersonalPage() {
+    return <ListaPersonal />
+
+
+
 }

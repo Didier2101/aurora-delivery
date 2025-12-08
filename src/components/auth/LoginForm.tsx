@@ -1,11 +1,9 @@
 "use client";
 
-import { useState } from "react"; // Importamos useState
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LoginSchema, type LoginData } from "@/src/schemas/loginSchema";
-import { useLogin } from "@/src/hooks/useLogin";
-// Importamos los nuevos iconos FaEye y FaEyeSlash
+import { LoginSchema, type LoginData } from "@/src/schemas/auth/loginSchema";
 import {
     FaUserCircle,
     FaLock,
@@ -14,12 +12,15 @@ import {
     FaEye,
     FaEyeSlash
 } from "react-icons/fa";
+import { useLogin } from "@/src/hooks/auth/useLogin";
 
 export default function LoginForm() {
     // 1. Estado para controlar la visibilidad de la contraseña
     const [showPassword, setShowPassword] = useState(false);
 
-    const { login, isPending } = useLogin();
+    // ✅ CORRECCIÓN: Recibir isLoading del hook useLogin
+    const { login, isLoading } = useLogin();
+
     const {
         register,
         handleSubmit,
@@ -41,7 +42,7 @@ export default function LoginForm() {
                 onSubmit={handleSubmit(onSubmit)}
                 className="w-full p-6 sm:p-8 bg-white dark:bg-zinc-900 rounded-3xl shadow-2xl space-y-5 border border-gray-100 dark:border-zinc-800"
             >
-                {/* Encabezado... (sin cambios) */}
+                {/* Encabezado */}
                 <header className="text-center space-y-2">
                     <div className="flex justify-center text-primary text-5xl">
                         <FaUserCircle />
@@ -52,7 +53,7 @@ export default function LoginForm() {
                     </p>
                 </header>
 
-                {/* Email... (sin cambios) */}
+                {/* Email */}
                 <div>
                     <label htmlFor="email" className="block text-sm font-semibold mb-1 text-zinc-600 dark:text-zinc-300">
                         Correo electrónico
@@ -68,6 +69,7 @@ export default function LoginForm() {
                             className={`w-full p-3 pl-10 border-2 rounded-xl bg-white dark:bg-zinc-800 text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition ${errors.email ? "border-red-500" : "border-gray-200 dark:border-zinc-700"
                                 }`}
                             placeholder="ejemplo@correo.com"
+                            disabled={isLoading} // ✅ Deshabilitar durante carga
                         />
                     </div>
                     {errors.email && (
@@ -75,36 +77,33 @@ export default function LoginForm() {
                     )}
                 </div>
 
-                {/* Password (modificado) */}
+                {/* Password */}
                 <div>
                     <label htmlFor="password" className="block text-sm font-semibold mb-1 text-zinc-600 dark:text-zinc-300">
                         Contraseña
                     </label>
                     <div className="relative">
-                        {/* Icono de candado a la izquierda */}
                         <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-zinc-400">
                             <FaLock />
                         </span>
 
-                        {/* Input de Contraseña */}
                         <input
                             id="password"
-                            // 3. Usa el estado para determinar el tipo del input
                             type={showPassword ? "text" : "password"}
                             {...register("password")}
                             className={`w-full p-3 pl-10 pr-10 border-2 rounded-xl bg-white dark:bg-zinc-800 text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition ${errors.password ? "border-red-500" : "border-gray-200 dark:border-zinc-700"
                                 }`}
                             placeholder="********"
+                            disabled={isLoading} // ✅ Deshabilitar durante carga
                         />
 
-                        {/* 4. Botón para mostrar/ocultar */}
                         <button
-                            type="button" // IMPORTANTE: Debe ser type="button" para no enviar el formulario
+                            type="button"
                             onClick={togglePasswordVisibility}
-                            className="absolute inset-y-0 right-0 flex items-center pr-3 text-zinc-400 hover:text-primary transition"
+                            disabled={isLoading} // ✅ Deshabilitar durante carga
+                            className="absolute inset-y-0 right-0 flex items-center pr-3 text-zinc-400 hover:text-primary transition disabled:opacity-50"
                             aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                         >
-                            {/* 5. Muestra el icono FaEye o FaEyeSlash según el estado */}
                             {showPassword ? <FaEyeSlash /> : <FaEye />}
                         </button>
                     </div>
@@ -113,13 +112,13 @@ export default function LoginForm() {
                     )}
                 </div>
 
-                {/* Botón de Submit... (sin cambios) */}
+                {/* Botón de Submit */}
                 <button
                     type="submit"
-                    disabled={isPending}
+                    disabled={isLoading}
                     className="w-full flex items-center justify-center gap-2 bg-primary text-white font-bold p-3 rounded-xl shadow-lg hover:bg-primary-700 transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                    {isPending ? (
+                    {isLoading ? ( // ✅ CORRECCIÓN: Usar isLoading en lugar de isPending
                         <>
                             <FaSpinner className="animate-spin" />
                             <span>Ingresando...</span>
@@ -132,7 +131,7 @@ export default function LoginForm() {
                     )}
                 </button>
 
-                {/* Enlace... (sin cambios) */}
+                {/* Enlace */}
                 <div className="text-center pt-2">
                     <a
                         href="#"

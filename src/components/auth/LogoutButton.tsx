@@ -1,26 +1,37 @@
 // src/components/Auth/LogoutButton.tsx
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { supabase } from '@/src/lib/supabase/client'; // Importa tu cliente moderno
+import { useLogout } from '@/src/hooks/auth/useLogout';
+import { FaSignOutAlt } from 'react-icons/fa';
 
-export function LogoutButton() {
-    const router = useRouter();
-    // Usa el cliente que ya tienes definido
-    // const supabase = useSupabase(); // O impórtalo directamente como arriba
+interface LogoutButtonProps {
+    collapsed?: boolean;
+}
 
-    const handleLogout = async () => {
-        await supabase.auth.signOut();
-        router.refresh();
-        router.push('/');
-    };
+export function LogoutButton({ collapsed = false }: LogoutButtonProps) {
+    const { logout, isLoading } = useLogout();
+
+    if (collapsed) {
+        return (
+            <button
+                onClick={logout}
+                disabled={isLoading}
+                className="flex items-center justify-center p-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-all duration-200 font-medium shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed w-12 h-12"
+                title="Cerrar Sesión"
+            >
+                <FaSignOutAlt className="text-sm" />
+            </button>
+        );
+    }
 
     return (
         <button
-            onClick={handleLogout}
-            className="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+            onClick={logout}
+            disabled={isLoading}
+            className="flex items-center gap-2 px-4 py-2.5 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-all duration-200 font-medium shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed w-full"
         >
-            Cerrar Sesión
+            <FaSignOutAlt className="text-sm" />
+            {isLoading ? 'Cerrando...' : 'Cerrar Sesión'}
         </button>
     );
 }

@@ -8,6 +8,7 @@ CREATE TABLE public.categorias (
   descripcion text,
   activa boolean DEFAULT true,
   creada_en timestamp with time zone DEFAULT now(),
+  slug text UNIQUE,
   CONSTRAINT categorias_pkey PRIMARY KEY (id),
   CONSTRAINT categorias_restaurante_id_fkey FOREIGN KEY (restaurante_id) REFERENCES public.restaurantes(id)
 );
@@ -42,9 +43,12 @@ CREATE TABLE public.entregas (
   entregada_en timestamp with time zone,
   estado USER-DEFINED,
   notas text,
+  distancia_km numeric,
+  tiempo_estimado_min integer,
+  tiempo_real_min integer,
   CONSTRAINT entregas_pkey PRIMARY KEY (id),
   CONSTRAINT entregas_orden_id_fkey FOREIGN KEY (orden_id) REFERENCES public.ordenes(id),
-  CONSTRAINT entregas_repartidor_id_fkey FOREIGN KEY (repartidor_id) REFERENCES public.personal(id)
+  CONSTRAINT entregas_repartidor_id_fkey FOREIGN KEY (repartidor_id) REFERENCES public.restaurante_usuarios(id)
 );
 CREATE TABLE public.horarios_restaurante (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -98,7 +102,7 @@ CREATE TABLE public.orden_detalles (
   creado_en timestamp with time zone DEFAULT now(),
   CONSTRAINT orden_detalles_pkey PRIMARY KEY (id),
   CONSTRAINT orden_detalles_orden_id_fkey FOREIGN KEY (orden_id) REFERENCES public.ordenes(id),
-  CONSTRAINT orden_detalles_producto_id_fkey FOREIGN KEY (producto_id) REFERENCES public.productos(id)
+  CONSTRAINT orden_detalles_producto_id_fkey FOREIGN KEY (producto_id) REFERENCES public.productos_restaurante(id)
 );
 CREATE TABLE public.ordenes (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -122,10 +126,16 @@ CREATE TABLE public.ordenes (
   aceptada_por uuid,
   creada_en timestamp with time zone DEFAULT now(),
   actualizada_en timestamp with time zone DEFAULT now(),
+  mesero_id uuid,
+  cajero_id uuid,
+  cocinero_id uuid,
   CONSTRAINT ordenes_pkey PRIMARY KEY (id),
   CONSTRAINT ordenes_restaurante_id_fkey FOREIGN KEY (restaurante_id) REFERENCES public.restaurantes(id),
   CONSTRAINT ordenes_cliente_id_fkey FOREIGN KEY (cliente_id) REFERENCES public.clientes(id),
-  CONSTRAINT ordenes_aceptada_por_fkey FOREIGN KEY (aceptada_por) REFERENCES public.personal(id)
+  CONSTRAINT ordenes_aceptada_por_fkey FOREIGN KEY (aceptada_por) REFERENCES public.restaurante_usuarios(id),
+  CONSTRAINT ordenes_mesero_id_fkey FOREIGN KEY (mesero_id) REFERENCES public.restaurante_usuarios(id),
+  CONSTRAINT ordenes_cajero_id_fkey FOREIGN KEY (cajero_id) REFERENCES public.restaurante_usuarios(id),
+  CONSTRAINT ordenes_cocinero_id_fkey FOREIGN KEY (cocinero_id) REFERENCES public.restaurante_usuarios(id)
 );
 CREATE TABLE public.pagos (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -138,19 +148,25 @@ CREATE TABLE public.pagos (
   CONSTRAINT pagos_pkey PRIMARY KEY (id),
   CONSTRAINT pagos_orden_id_fkey FOREIGN KEY (orden_id) REFERENCES public.ordenes(id)
 );
-CREATE TABLE public.personal (
-  id uuid NOT NULL DEFAULT gen_random_uuid(),
-  usuario_id uuid,
-  restaurante_id uuid,
-  rol USER-DEFINED NOT NULL,
-  nombre text NOT NULL,
+CREATE TABLE public.perfiles_usuario (
+  id uuid NOT NULL,
+  tipo text NOT NULL CHECK (tipo = ANY (ARRAY['dueno'::text, 'administrador'::text, 'empleado'::text, 'mesero'::text, 'cocinero'::text, 'repartidor'::text, 'cajero'::text, 'cliente'::text])),
+  nombre_completo text NOT NULL,
   telefono text,
-  activo boolean DEFAULT true,
-  esta_en_reparto boolean DEFAULT false,
   creado_en timestamp with time zone DEFAULT now(),
-  CONSTRAINT personal_pkey PRIMARY KEY (id),
-  CONSTRAINT personal_usuario_id_fkey FOREIGN KEY (usuario_id) REFERENCES auth.users(id),
-  CONSTRAINT personal_restaurante_id_fkey FOREIGN KEY (restaurante_id) REFERENCES public.restaurantes(id)
+  CONSTRAINT perfiles_usuario_pkey PRIMARY KEY (id),
+  CONSTRAINT perfiles_usuario_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id)
+);
+CREATE TABLE public.plantillas_producto (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  nombre text NOT NULL,
+  slug text NOT NULL UNIQUE,
+  descripcion text,
+  imagen_base_url text,
+  creado_por uuid,
+  creado_en timestamp with time zone DEFAULT now(),
+  CONSTRAINT plantillas_producto_pkey PRIMARY KEY (id),
+  CONSTRAINT plantillas_producto_creado_por_fkey FOREIGN KEY (creado_por) REFERENCES auth.users(id)
 );
 CREATE TABLE public.producto_ingredientes (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -158,7 +174,6 @@ CREATE TABLE public.producto_ingredientes (
   ingrediente_id uuid,
   requerido boolean DEFAULT true,
   CONSTRAINT producto_ingredientes_pkey PRIMARY KEY (id),
-  CONSTRAINT producto_ingredientes_producto_id_fkey FOREIGN KEY (producto_id) REFERENCES public.productos(id),
   CONSTRAINT producto_ingredientes_ingrediente_id_fkey FOREIGN KEY (ingrediente_id) REFERENCES public.ingredientes(id)
 );
 CREATE TABLE public.producto_opciones (
@@ -166,24 +181,24 @@ CREATE TABLE public.producto_opciones (
   producto_id uuid,
   grupo_id uuid,
   CONSTRAINT producto_opciones_pkey PRIMARY KEY (id),
-  CONSTRAINT producto_opciones_producto_id_fkey FOREIGN KEY (producto_id) REFERENCES public.productos(id),
   CONSTRAINT producto_opciones_grupo_id_fkey FOREIGN KEY (grupo_id) REFERENCES public.opciones_grupo(id)
 );
-CREATE TABLE public.productos (
+CREATE TABLE public.productos_restaurante (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
+  plantilla_id uuid,
   restaurante_id uuid,
   categoria_id uuid,
-  nombre text NOT NULL,
-  descripcion text,
+  slug text,
   precio numeric NOT NULL,
-  imagen_url text,
   activo boolean DEFAULT true,
   agotado boolean DEFAULT false,
+  permite_personalizacion boolean DEFAULT false,
   creado_en timestamp with time zone DEFAULT now(),
   actualizado_en timestamp with time zone DEFAULT now(),
-  CONSTRAINT productos_pkey PRIMARY KEY (id),
-  CONSTRAINT productos_restaurante_id_fkey FOREIGN KEY (restaurante_id) REFERENCES public.restaurantes(id),
-  CONSTRAINT productos_categoria_id_fkey FOREIGN KEY (categoria_id) REFERENCES public.categorias(id)
+  CONSTRAINT productos_restaurante_pkey PRIMARY KEY (id),
+  CONSTRAINT productos_restaurante_plantilla_id_fkey FOREIGN KEY (plantilla_id) REFERENCES public.plantillas_producto(id),
+  CONSTRAINT productos_restaurante_restaurante_id_fkey FOREIGN KEY (restaurante_id) REFERENCES public.restaurantes(id),
+  CONSTRAINT productos_restaurante_categoria_id_fkey FOREIGN KEY (categoria_id) REFERENCES public.categorias(id)
 );
 CREATE TABLE public.promociones (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -211,7 +226,19 @@ CREATE TABLE public.propinas (
   creada_en timestamp with time zone DEFAULT now(),
   CONSTRAINT propinas_pkey PRIMARY KEY (id),
   CONSTRAINT propinas_orden_id_fkey FOREIGN KEY (orden_id) REFERENCES public.ordenes(id),
-  CONSTRAINT propinas_otorgada_a_fkey FOREIGN KEY (otorgada_a) REFERENCES public.personal(id)
+  CONSTRAINT propinas_otorgada_a_fkey FOREIGN KEY (otorgada_a) REFERENCES public.restaurante_usuarios(id)
+);
+CREATE TABLE public.restaurante_usuarios (
+  id uuid NOT NULL DEFAULT gen_random_uuid(),
+  restaurante_id uuid,
+  usuario_id uuid,
+  rol text NOT NULL CHECK (rol = ANY (ARRAY['dueño'::text, 'administrador'::text, 'cajero'::text, 'mesero'::text, 'cocinero'::text, 'repartidor'::text])),
+  activo boolean DEFAULT true,
+  permisos jsonb DEFAULT '{}'::jsonb,
+  creado_en timestamp with time zone DEFAULT now(),
+  CONSTRAINT restaurante_usuarios_pkey PRIMARY KEY (id),
+  CONSTRAINT restaurante_usuarios_restaurante_id_fkey FOREIGN KEY (restaurante_id) REFERENCES public.restaurantes(id),
+  CONSTRAINT restaurante_usuarios_usuario_id_fkey FOREIGN KEY (usuario_id) REFERENCES auth.users(id)
 );
 CREATE TABLE public.restaurantes (
   id uuid NOT NULL DEFAULT gen_random_uuid(),
@@ -241,6 +268,8 @@ CREATE TABLE public.tiempos_orden (
   en_camino_en timestamp with time zone,
   entregada_en timestamp with time zone,
   cancelada_en timestamp with time zone,
+  asignada_cocina_en timestamp with time zone,
+  iniciada_preparacion_en timestamp with time zone,
   CONSTRAINT tiempos_orden_pkey PRIMARY KEY (orden_id),
   CONSTRAINT tiempos_orden_orden_id_fkey FOREIGN KEY (orden_id) REFERENCES public.ordenes(id)
 );

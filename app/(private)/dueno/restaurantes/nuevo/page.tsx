@@ -1,6 +1,8 @@
-import CrearRestauranteForm from "@/src/components/dueno/restaurantes/CrearRestauranteForm";
+// app/(private)/dueno/restaurantes/nuevo/page.tsx
 
+import { CrearRestaurante } from "@/src/components/dueno/restaurantes/CrearRestaurante";
 
-export default function page() {
-    return <CrearRestauranteForm />;
+export default function CrearRestaurantePage() {
+    return <CrearRestaurante />
+
 }
